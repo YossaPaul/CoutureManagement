@@ -1,36 +1,49 @@
-import { Scissors, LayoutDashboard, ClipboardList, Users, Ruler, Shirt, CalendarDays, Wallet, Settings, Plus, Search, Bell, ArrowUpRight } from "lucide-react";
-const nav = [
-  [LayoutDashboard,"Vue d'ensemble",true],[ClipboardList,"Commandes",false],[Users,"Clients",false],
-  [Ruler,"Mesures",false],[Shirt,"Modèles & tissus",false],[CalendarDays,"Calendrier",false],[Wallet,"Finances",false]
-] as const;
-const orders = [
-  {ref:"CF-2027-001",client:"Amina N.",model:"Robe kaba moderne",due:"08 janv. 2027",amount:"45 000 XAF",status:"En confection"},
-  {ref:"CF-2027-002",client:"Patrick M.",model:"Ensemble deux pièces",due:"10 janv. 2027",amount:"32 500 XAF",status:"En attente"},
-  {ref:"CF-2027-003",client:"Sarah T.",model:"Tenue cérémonie",due:"12 janv. 2027",amount:"68 000 XAF",status:"Terminé"}
+import Link from "next/link";
+import { Scissors, ClipboardList, Users, Wallet, Ruler, ArrowRight, ShieldCheck } from "lucide-react";
+
+const features = [
+  { icon: ClipboardList, title: "Commandes maîtrisées", text: "Suivez chaque confection, de la prise de commande à la livraison." },
+  { icon: Users, title: "Fichier clients", text: "Centralisez les coordonnées et l'historique de vos clients." },
+  { icon: Ruler, title: "Mensurations", text: "Retrouvez les mesures de chaque client au même endroit." },
+  { icon: Wallet, title: "Finances claires", text: "Enregistrez acomptes, paiements et dépenses en XAF." },
 ];
-export default function Home(){
- return <div className="shell">
-  <aside className="sidebar">
-   <div className="brand"><span className="brandmark"><Scissors size={19}/></span>CoutureFlow</div>
-   <div className="workspace">ESPACE ATELIER<strong>Atelier Démo</strong></div>
-   <div><div className="navlabel">MENU PRINCIPAL</div><nav className="nav">{nav.map(([Icon,label,active])=><a key={label} className={active?"active":""} href="#"><Icon size={17}/>{label}</a>)}</nav></div>
-   <div className="sidebarbottom"><Settings size={15}/> &nbsp; Paramètres<br/><br/>CoutureFlow · Version initiale</div>
-  </aside>
-  <main className="main">
-   <header className="topbar"><div className="crumb">Atelier / <strong>Vue d'ensemble</strong></div><div style={{display:"flex",alignItems:"center",gap:18}}><Bell size={18} color="#74817b"/><div className="avatar">AD</div></div></header>
-   <section className="content">
-    <div className="headrow"><div><div className="eyebrow">JEUDI 1 JANVIER 2027</div><h1 className="heading">Bonjour, bienvenue 👋</h1><div className="sub">Voici ce qui se passe dans votre atelier aujourd'hui.</div></div><button className="primary"><Plus size={15} style={{verticalAlign:"middle",marginRight:6}}/>Nouvelle commande</button></div>
-    <div className="stats">
-     <div className="stat"><div className="statlabel">Commandes en cours</div><div className="statvalue">18</div><div className="statfoot">↗ 12% ce mois</div></div>
-     <div className="stat"><div className="statlabel">Clients enregistrés</div><div className="statvalue">64</div><div className="statfoot">↗ 8 nouveaux clients</div></div>
-     <div className="stat"><div className="statlabel">Chiffre d'affaires</div><div className="statvalue">485 000</div><div className="statfoot">XAF · données de démonstration</div></div>
-     <div className="stat"><div className="statlabel">À livrer cette semaine</div><div className="statvalue">7</div><div className="statfoot">3 à finaliser rapidement</div></div>
-    </div>
-    <div className="panel"><div className="panelhead"><h2>Commandes récentes</h2><a className="sub" href="#">Voir toutes <ArrowUpRight size={14} style={{verticalAlign:"middle"}}/></a></div>
-     <div className="tablewrap"><table><thead><tr><th>Référence</th><th>Client</th><th>Modèle</th><th>Livraison</th><th>Montant</th><th>Statut</th></tr></thead><tbody>{orders.map(o=><tr key={o.ref}><td className="muted">{o.ref}</td><td className="client">{o.client}</td><td>{o.model}</td><td>{o.due}</td><td>{o.amount}</td><td><span className={o.status==="Terminé"?"status done":"status"}>{o.status}</span></td></tr>)}</tbody></table></div>
-     <div className="emptyhint">Aperçu de démonstration — les données réelles seront chargées après connexion à votre atelier.</div>
-    </div>
-   </section>
-  </main>
- </div>
+
+export default function Home() {
+  return <main style={{ minHeight: "100vh", background: "#f7f8f6", color: "#17231e" }}>
+    <header style={{ maxWidth: 1120, margin: "auto", padding: "24px 28px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800, fontSize: 22, color: "inherit", textDecoration: "none" }}>
+        <span style={{ background: "#173f32", color: "white", width: 38, height: 38, borderRadius: 12, display: "grid", placeItems: "center" }}><Scissors size={19}/></span>CoutureFlow
+      </Link>
+      <Link href="/connexion" className="secondaryLink">Connexion</Link>
+    </header>
+    <section style={{ maxWidth: 1120, margin: "auto", padding: "76px 28px 84px", display: "grid", gridTemplateColumns: "minmax(0,1.2fr) minmax(260px,.8fr)", gap: 48, alignItems: "center" }}>
+      <div>
+        <p className="eyebrow">LE GESTIONNAIRE DE VOTRE ATELIER</p>
+        <h1 style={{ fontSize: "clamp(42px,6vw,68px)", lineHeight: 1.04, letterSpacing: "-.045em", margin: "18px 0", maxWidth: 720 }}>Votre savoir-faire mérite une gestion simple.</h1>
+        <p style={{ fontSize: 18, lineHeight: 1.7, color: "#64736b", maxWidth: 600 }}>Organisez vos clients, commandes, mensurations et finances dans un espace sécurisé conçu pour les ateliers de couture.</p>
+        <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 30 }}>
+          <Link href="/connexion" className="primary" style={{ display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none" }}>Créer mon espace <ArrowRight size={17}/></Link>
+          <Link href="/connexion" className="secondaryLink">J'ai déjà un compte</Link>
+        </div>
+        <p style={{ marginTop: 22, color: "#738078", fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}><ShieldCheck size={16}/> Vos données d'atelier sont protégées par des contrôles d'accès.</p>
+      </div>
+      <div style={{ background: "#173f32", color: "white", borderRadius: 26, padding: 30, boxShadow: "0 24px 60px #173f3220" }}>
+        <div style={{ fontSize: 12, letterSpacing: ".12em", opacity: .7 }}>COUTUREFLOW</div>
+        <div style={{ fontSize: 30, fontWeight: 750, lineHeight: 1.15, marginTop: 18 }}>Un atelier organisé. Des clients satisfaits.</div>
+        <div style={{ display: "grid", gap: 12, marginTop: 28 }}>
+          {["Clients et fiches de mesures","Commandes et suivi de confection","Acomptes et dépenses en XAF"].map((item) => <div key={item} style={{ border: "1px solid #ffffff30", borderRadius: 12, padding: 14, display: "flex", gap: 10, alignItems: "center" }}><span style={{ color: "#a8d8bd" }}>✓</span>{item}</div>)}
+        </div>
+      </div>
+    </section>
+    <section style={{ background: "white", padding: "64px 28px" }}>
+      <div style={{ maxWidth: 1120, margin: "auto" }}>
+        <p className="eyebrow">TOUT AU MÊME ENDROIT</p>
+        <h2 style={{ fontSize: 34, margin: "12px 0 30px" }}>Les outils essentiels de votre quotidien</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 18 }}>
+          {features.map(({icon:Icon,title,text}) => <article key={title} style={{ padding: 22, border: "1px solid #e7ece8", borderRadius: 16 }}><Icon size={22}/><h3 style={{ margin: "16px 0 8px" }}>{title}</h3><p style={{ color: "#68766e", lineHeight: 1.6, margin: 0 }}>{text}</p></article>)}
+        </div>
+      </div>
+    </section>
+    <footer style={{ maxWidth: 1120, margin: "auto", padding: 28, color: "#77837c", fontSize: 13 }}>© {new Date().getFullYear()} CoutureFlow · Gestion d'atelier en XAF</footer>
+  </main>;
 }
