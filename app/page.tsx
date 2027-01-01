@@ -1,49 +1,130 @@
 import Link from "next/link";
-import { Scissors, ClipboardList, Users, Wallet, Ruler, ArrowRight, ShieldCheck } from "lucide-react";
+import {
+  Scissors, ClipboardList, Users, Wallet, Ruler, ArrowRight,
+  ShieldCheck, Sparkles, CalendarDays, CircleCheck, TrendingUp,
+  Menu, Check
+} from "lucide-react";
 
 const features = [
-  { icon: ClipboardList, title: "Commandes maîtrisées", text: "Suivez chaque confection, de la prise de commande à la livraison." },
-  { icon: Users, title: "Fichier clients", text: "Centralisez les coordonnées et l'historique de vos clients." },
-  { icon: Ruler, title: "Mensurations", text: "Retrouvez les mesures de chaque client au même endroit." },
-  { icon: Wallet, title: "Finances claires", text: "Enregistrez acomptes, paiements et dépenses en XAF." },
+  { icon: ClipboardList, title: "Commandes maîtrisées", text: "Suivez chaque confection, de la prise de commande jusqu'à la livraison." },
+  { icon: Users, title: "Clients centralisés", text: "Gardez les coordonnées et l'historique de chaque client à portée de main." },
+  { icon: Ruler, title: "Mensurations fiables", text: "Retrouvez rapidement les fiches de mesures pour chaque création." },
+  { icon: Wallet, title: "Finances lisibles", text: "Suivez les acomptes, paiements et dépenses en francs CFA." },
+];
+
+const workflow = [
+  "Un espace indépendant pour chaque atelier",
+  "Des commandes et des étapes clairement suivies",
+  "Les paiements et dépenses réunis au même endroit",
 ];
 
 export default function Home() {
-  return <main style={{ minHeight: "100vh", background: "#f7f8f6", color: "#17231e" }}>
-    <header style={{ maxWidth: 1120, margin: "auto", padding: "24px 28px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-      <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800, fontSize: 22, color: "inherit", textDecoration: "none" }}>
-        <span style={{ background: "#173f32", color: "white", width: 38, height: 38, borderRadius: 12, display: "grid", placeItems: "center" }}><Scissors size={19}/></span>CoutureFlow
-      </Link>
-      <Link href="/connexion" className="secondaryLink">Connexion</Link>
-    </header>
-    <section style={{ maxWidth: 1120, margin: "auto", padding: "76px 28px 84px", display: "grid", gridTemplateColumns: "minmax(0,1.2fr) minmax(260px,.8fr)", gap: 48, alignItems: "center" }}>
-      <div>
-        <p className="eyebrow">LE GESTIONNAIRE DE VOTRE ATELIER</p>
-        <h1 style={{ fontSize: "clamp(42px,6vw,68px)", lineHeight: 1.04, letterSpacing: "-.045em", margin: "18px 0", maxWidth: 720 }}>Votre savoir-faire mérite une gestion simple.</h1>
-        <p style={{ fontSize: 18, lineHeight: 1.7, color: "#64736b", maxWidth: 600 }}>Organisez vos clients, commandes, mensurations et finances dans un espace sécurisé conçu pour les ateliers de couture.</p>
-        <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 30 }}>
-          <Link href="/connexion" className="primary" style={{ display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none" }}>Créer mon espace <ArrowRight size={17}/></Link>
-          <Link href="/connexion" className="secondaryLink">J'ai déjà un compte</Link>
+  return (
+    <main className="landing">
+      <header className="landingHeader">
+        <div className="landingHeaderInner">
+          <Link href="/" className="landingBrand" aria-label="CoutureFlow, accueil">
+            <span className="landingBrandMark"><Scissors size={19} strokeWidth={2.2} /></span>
+            <span>Couture<span>Flow</span></span>
+          </Link>
+          <nav className="landingNav" aria-label="Navigation principale">
+            <a href="#fonctionnalites">Fonctionnalités</a>
+            <a href="#methode">Notre approche</a>
+          </nav>
+          <Link href="/connexion" className="landingLogin">Connexion <ArrowRight size={15} /></Link>
         </div>
-        <p style={{ marginTop: 22, color: "#738078", fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}><ShieldCheck size={16}/> Vos données d'atelier sont protégées par des contrôles d'accès.</p>
-      </div>
-      <div style={{ background: "#173f32", color: "white", borderRadius: 26, padding: 30, boxShadow: "0 24px 60px #173f3220" }}>
-        <div style={{ fontSize: 12, letterSpacing: ".12em", opacity: .7 }}>COUTUREFLOW</div>
-        <div style={{ fontSize: 30, fontWeight: 750, lineHeight: 1.15, marginTop: 18 }}>Un atelier organisé. Des clients satisfaits.</div>
-        <div style={{ display: "grid", gap: 12, marginTop: 28 }}>
-          {["Clients et fiches de mesures","Commandes et suivi de confection","Acomptes et dépenses en XAF"].map((item) => <div key={item} style={{ border: "1px solid #ffffff30", borderRadius: 12, padding: 14, display: "flex", gap: 10, alignItems: "center" }}><span style={{ color: "#a8d8bd" }}>✓</span>{item}</div>)}
+      </header>
+
+      <section className="landingHero">
+        <div className="landingHeroInner">
+          <div className="landingHeroCopy">
+            <div className="landingKicker"><Sparkles size={14} /> L'atelier, parfaitement organisé</div>
+            <h1>Votre talent mérite un atelier <em>bien organisé.</em></h1>
+            <p className="landingLead">Clients, commandes, mensurations et finances : retrouvez l'essentiel de votre activité de couture dans un espace simple, élégant et sécurisé.</p>
+            <div className="landingActions">
+              <Link href="/connexion" className="landingPrimary">Créer mon espace <ArrowRight size={17} /></Link>
+              <a href="#fonctionnalites" className="landingSecondary">Découvrir la plateforme</a>
+            </div>
+            <div className="landingTrust"><ShieldCheck size={17} /><span>Un espace de travail indépendant pour chaque atelier.</span></div>
+          </div>
+
+          <div className="landingPreviewWrap" aria-label="Aperçu illustratif du tableau de bord CoutureFlow">
+            <div className="landingPreviewGlow" />
+            <div className="landingPreview">
+              <div className="previewTop">
+                <div className="previewBrand"><span className="previewBrandIcon"><Scissors size={13}/></span> CoutureFlow</div>
+                <div className="previewUser"><span>AM</span></div>
+              </div>
+              <div className="previewBody">
+                <div className="previewWelcome">
+                  <div><span className="previewOverline">VOTRE ATELIER</span><strong>Bonjour, Amélie</strong><small>Voici le résumé de votre activité.</small></div>
+                  <span className="previewDate"><CalendarDays size={12}/> Aujourd'hui</span>
+                </div>
+                <div className="previewStats">
+                  <div className="previewStat"><span>Commandes actives</span><strong>18</strong><small><TrendingUp size={11}/> En cours</small></div>
+                  <div className="previewStat"><span>Clients</span><strong>64</strong><small><Users size={11}/> Répertoire</small></div>
+                </div>
+                <div className="previewOrders">
+                  <div className="previewSectionTitle"><strong>Commandes récentes</strong><span>Voir tout</span></div>
+                  <div className="previewOrder"><span className="previewOrderIcon dress">✦</span><span className="previewOrderText"><b>Ensemble cérémonie</b><small>Client : Marie N.</small></span><span className="previewStatus">En cours</span></div>
+                  <div className="previewOrder"><span className="previewOrderIcon shirt">✧</span><span className="previewOrderText"><b>Tenue traditionnelle</b><small>Client : Paul T.</small></span><span className="previewStatus ready">À livrer</span></div>
+                </div>
+                <div className="previewFoot"><span><CircleCheck size={13}/> Atelier à jour</span><span>Mis à jour à l'instant</span></div>
+              </div>
+            </div>
+            <div className="previewFloating"><span><Check size={14}/></span><div><b>Tout est centralisé</b><small>Votre atelier, en un seul endroit</small></div></div>
+          </div>
         </div>
-      </div>
-    </section>
-    <section style={{ background: "white", padding: "64px 28px" }}>
-      <div style={{ maxWidth: 1120, margin: "auto" }}>
-        <p className="eyebrow">TOUT AU MÊME ENDROIT</p>
-        <h2 style={{ fontSize: 34, margin: "12px 0 30px" }}>Les outils essentiels de votre quotidien</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 18 }}>
-          {features.map(({icon:Icon,title,text}) => <article key={title} style={{ padding: 22, border: "1px solid #e7ece8", borderRadius: 16 }}><Icon size={22}/><h3 style={{ margin: "16px 0 8px" }}>{title}</h3><p style={{ color: "#68766e", lineHeight: 1.6, margin: 0 }}>{text}</p></article>)}
+        <div className="landingHeroDecor landingDecorOne" />
+        <div className="landingHeroDecor landingDecorTwo" />
+      </section>
+
+      <section className="landingFeatures" id="fonctionnalites">
+        <div className="landingSectionInner">
+          <div className="landingSectionIntro">
+            <span className="landingEyebrow">PENSÉ POUR LES ATELIERS</span>
+            <h2>Moins de paperasse.<br/><em>Plus de temps pour créer.</em></h2>
+            <p>Les bons outils pour garder le contrôle de votre activité, sans compliquer votre quotidien.</p>
+          </div>
+          <div className="landingFeatureGrid">
+            {features.map(({ icon: Icon, title, text }, index) => (
+              <article className="landingFeature" key={title}>
+                <span className="landingFeatureIcon"><Icon size={21} strokeWidth={1.8}/></span>
+                <span className="landingFeatureNumber">0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
-    <footer style={{ maxWidth: 1120, margin: "auto", padding: 28, color: "#77837c", fontSize: 13 }}>© {new Date().getFullYear()} CoutureFlow · Gestion d'atelier en XAF</footer>
-  </main>;
+      </section>
+
+      <section className="landingMethod" id="methode">
+        <div className="landingMethodInner">
+          <div>
+            <span className="landingEyebrow">SIMPLE ET STRUCTURÉ</span>
+            <h2>Votre atelier.<br/><em>Vos règles. Votre rythme.</em></h2>
+          </div>
+          <div className="landingMethodList">
+            {workflow.map((item) => <div className="landingMethodItem" key={item}><span><Check size={15}/></span>{item}</div>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="landingCta">
+        <div className="landingCtaInner">
+          <div><span className="landingEyebrow">PRÊT À MIEUX VOUS ORGANISER ?</span><h2>Faites grandir votre atelier avec sérénité.</h2></div>
+          <Link href="/connexion" className="landingPrimary landingCtaButton">Commencer maintenant <ArrowRight size={17}/></Link>
+        </div>
+      </section>
+
+      <footer className="landingFooter">
+        <div className="landingFooterInner">
+          <Link href="/" className="landingBrand"><span className="landingBrandMark"><Scissors size={17}/></span><span>Couture<span>Flow</span></span></Link>
+          <span>© {new Date().getFullYear()} CoutureFlow · Gestion d'atelier en XAF</span>
+          <Link href="/connexion">Accéder à mon espace <ArrowRight size={14}/></Link>
+        </div>
+      </footer>
+    </main>
+  );
 }
