@@ -134,6 +134,39 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="landingFeatures" aria-labelledby="coutureflow-cameroun">
+        <div className="landingSectionInner">
+          <div className="landingSectionIntro">
+            <span className="landingEyebrow">LOGICIEL POUR COUTURIERS ET ATELIERS</span>
+            <h2 id="coutureflow-cameroun">Un logiciel de gestion pour atelier de couture au Cameroun</h2>
+            <p>
+              CoutureFlow aide les couturiers, tailleurs et responsables d'atelier à organiser leur activité
+              au même endroit. Retrouvez les informations clients, les commandes en cours, les fiches de
+              mensurations et le suivi des paiements en francs CFA (XAF), dans un espace de travail
+              indépendant pour chaque atelier.
+            </p>
+          </div>
+          <div className="landingFeatureGrid">
+            <article className="landingFeature">
+              <h3>Gestion des clients</h3>
+              <p>Centralisez les coordonnées et l'historique des personnes qui confient leurs créations à votre atelier.</p>
+            </article>
+            <article className="landingFeature">
+              <h3>Suivi des commandes de couture</h3>
+              <p>Gardez une vue claire sur les confections, leur avancement et les livraisons à préparer.</p>
+            </article>
+            <article className="landingFeature">
+              <h3>Fiches de mensurations</h3>
+              <p>Retrouvez les mesures utiles à chaque client pour mieux préparer les prochaines réalisations.</p>
+            </article>
+            <article className="landingFeature">
+              <h3>Suivi financier en XAF</h3>
+              <p>Consultez les acomptes, les paiements et les dépenses de votre atelier en francs CFA.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section className="landingCta">
         <div className="landingCtaInner">
           <div><span className="landingEyebrow">PRÊT À MIEUX VOUS ORGANISER ?</span><h2>Faites grandir votre atelier avec sérénité.</h2></div>
