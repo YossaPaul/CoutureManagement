@@ -19,9 +19,9 @@ export default async function VerificationEmailPage({
         <a className="authBrand" href="/"><span className="brandmark">CF</span>CoutureFlow</a>
         <p className="eyebrow">DERNIÈRE ÉTAPE</p>
         <h1 className="authTitle">Vérifiez votre adresse e-mail</h1>
-        <p className="sub">Un e-mail de confirmation a été envoyé. Ouvrez-le et cliquez sur le lien pour activer votre compte. Pensez à vérifier vos courriers indésirables.</p>
+        <p className="sub">Nous vous avons envoyé un code à 6 chiffres avec Resend. Saisissez-le ci-dessous pour activer votre compte. Le code expire après 10 minutes.</p>
         <VerificationForm initialEmail={initialEmail} />
-        <p className="authFoot">Si vous n'avez pas demandé de compte CoutureFlow, vous pouvez ignorer cet e-mail.</p>
+        <p className="authFoot">Si vous n'avez pas demandé de compte CoutureFlow, ignorez cet e-mail.</p>
       </section>
     </main>
   );
