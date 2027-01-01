@@ -36,7 +36,7 @@ const labels: Record<string, string> = {
   fitting: "Essayage", ready: "Prête", delivered: "Livrée", cancelled: "Annulée",
 };
 
-function dateTime(value: string) { return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
+function dateTime(value: string) { return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Douala" }).format(new Date(value)); }
 
 function date(value: string | null) {
   if (!value) return "À confirmer";
