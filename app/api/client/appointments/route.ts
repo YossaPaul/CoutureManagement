@@ -22,7 +22,9 @@ export async function POST(request: Request) {
     if (error) {
       const message = error.message.includes("Requested date")
         ? "Choisissez une date comprise entre une heure et 90 jours à partir de maintenant."
-        : "Impossible d'envoyer la demande. Vérifiez votre dossier client.";
+        : error.message.includes("Appointment request limit")
+          ? "Vous avez déjà envoyé trois demandes au cours des dernières 24 heures. Réessayez plus tard."
+          : "Impossible d'envoyer la demande. Vérifiez votre dossier client.";
       return NextResponse.json({ error: message }, { status: 400 });
     }
     return NextResponse.json({ ok: true, id: data });
