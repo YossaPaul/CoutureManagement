@@ -28,7 +28,14 @@ export default function AuthForm() {
           throw error;
         }
         const next = new URLSearchParams(window.location.search).get("next");
-        router.replace(next?.startsWith("/") && !next.startsWith("//") ? next : "/atelier");
+        if (next?.startsWith("/") && !next.startsWith("//")) {
+          router.replace(next);
+        } else {
+          const { data: portalData } = await supabase.rpc("get_client_portal_data");
+          const hasClientProfile = Array.isArray((portalData as { clients?: unknown[] } | null)?.clients)
+            && ((portalData as { clients: unknown[] }).clients.length > 0);
+          router.replace(hasClientProfile ? "/portail-client" : "/atelier");
+        }
         router.refresh();
       } else {
         const response = await fetch("/api/auth/signup", {
