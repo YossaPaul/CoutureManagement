@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveAtelier } from "@/lib/atelier";
+import { hasAtelierPermission } from "@/lib/atelier-permissions";
 
 export type ClientFormState = {
   error?: string;
@@ -28,6 +29,7 @@ export async function createAtelierClient(
   }
 
   const { supabase, atelier } = await getActiveAtelier();
+  if (!await hasAtelierPermission(supabase, atelier.id, "clients.write")) return { error: "Vous n’avez pas l’autorisation nécessaire pour cette opération." };
   const { error } = await supabase.from("clients").insert({
     atelier_id: atelier.id,
     full_name: fullName,
