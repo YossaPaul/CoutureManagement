@@ -50,5 +50,5 @@ export const ROLE_DESCRIPTIONS: Record<AtelierRole, string> = {
   owner: "Accès complet, gestion de l'équipe et des paramètres.",
   manager: "Gestion opérationnelle, commandes et finances.",
   tailor: "Gestion des clients, mesures, modèles et commandes.",
-  assistant: "Consultation des informations autorisées, sans modification.",
+  assistant: "Consultation des clients, mesures et modèles, sans accès aux commandes ni aux finances.",
 };
