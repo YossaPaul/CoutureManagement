@@ -291,3 +291,5 @@ button:disabled{cursor:not-allowed;opacity:.6}
 .verificationResend button:disabled{color:#a3ada5;cursor:not-allowed}
 .authMessageError{color:#a33b32;background:#fff0ee}
 .authSwitch a{color:var(--green);font-weight:700}
+
+.portalTimeline{margin-top:8px;font-size:11px;color:var(--green)}.portalTimeline summary{cursor:pointer;font-weight:700}.portalTimeline ol{padding-left:17px;margin:8px 0;color:var(--ink)}.portalTimeline li{padding:3px 0}.portalMeasure{padding:15px 0;border-top:1px solid var(--line)}.portalMeasure>div:first-child p{margin:5px 0 12px;font-size:11px}.portalMeasure .measurementGrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.portalMeasure .measurementGrid>div{display:grid;gap:5px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:12px}.portalMeasure .measurementGrid strong{color:var(--green)}
