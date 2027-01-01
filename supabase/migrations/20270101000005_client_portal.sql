@@ -61,3 +61,27 @@ grant execute on function public.get_client_portal_data() to authenticated;
 
 comment on function public.get_client_portal_data() is
   'Returns only customer-visible order progress and measurements for client rows linked to auth.uid().';
+
+create or replace function public.link_verified_client_profiles(p_user_id uuid, p_email text)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  linked_count integer;
+begin
+  if p_user_id is null or p_email is null or length(trim(p_email)) < 3 then
+    raise exception 'Invalid verified identity';
+  end if;
+  update public.clients
+     set user_id = p_user_id
+   where lower(email) = lower(trim(p_email))
+     and (user_id is null or user_id = p_user_id);
+  get diagnostics linked_count = row_count;
+  return linked_count;
+end;
+$function$;
+
+revoke all on function public.link_verified_client_profiles(uuid, text) from public, anon, authenticated;
+grant execute on function public.link_verified_client_profiles(uuid, text) to service_role;
