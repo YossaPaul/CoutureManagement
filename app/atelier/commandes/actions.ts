@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveAtelier } from "@/lib/atelier";
+import { hasAtelierPermission } from "@/lib/atelier-permissions";
 
 export type OrderState = { error?: string; success?: string };
 
@@ -20,6 +21,7 @@ export async function createOrder(_state: OrderState, formData: FormData): Promi
   if (description.length > 1500 || (deposit > 0 && !allowedMethods.includes(paymentMethod))) return { error: "Vérifiez la description et le moyen de paiement de l'acompte." };
 
   const { supabase, atelier } = await getActiveAtelier();
+  if (!await hasAtelierPermission(supabase, atelier.id, "orders.write")) return { error: "Vous n’avez pas l’autorisation de créer une commande." };
   const { data: client } = await supabase.from("clients").select("id").eq("id", clientId).eq("atelier_id", atelier.id).maybeSingle();
   if (!client) return { error: "Ce client n'appartient pas à l'atelier sélectionné." };
 
@@ -41,6 +43,7 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   if (!orderId || !allowed.includes(status)) return;
 
   const { supabase, atelier } = await getActiveAtelier();
+  if (!await hasAtelierPermission(supabase, atelier.id, "orders.update")) return;
   const { data: order } = await supabase.from("orders").select("id").eq("id", orderId).eq("atelier_id", atelier.id).maybeSingle();
   if (!order) return;
 
