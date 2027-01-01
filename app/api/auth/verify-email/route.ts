@@ -44,6 +44,15 @@ export async function POST(request: Request) {
       console.error("Supabase user confirmation failed", confirmError.message);
       return NextResponse.json({ error: "Le code est correct, mais l'activation a échoué. Demandez un nouveau code." }, { status: 503 });
     }
+    // A verified address can safely claim only unlinked client records with the exact same email.
+    // This runs server-side with the service-role client, after successful OTP validation.
+    const { error: linkError } = await admin.from("clients")
+      .update({ user_id: result.user_id })
+      .ilike("email", email)
+      .or(`user_id.is.null,user_id.eq.${result.user_id}`);
+    if (linkError) {
+      console.error("Verified customer profile linking failed", linkError.message);
+    }
     return NextResponse.json({ ok: true, message: "Adresse e-mail vérifiée. Vous pouvez maintenant vous connecter." });
   } catch (error) {
     console.error("CoutureFlow OTP verification failed", error instanceof Error ? error.message : "unknown");
