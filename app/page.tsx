@@ -18,9 +18,32 @@ const workflow = [
   "Les paiements et dépenses réunis au même endroit",
 ];
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "CoutureFlow",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  inLanguage: "fr",
+  url: "https://coutureflow.vercel.app",
+  description:
+    "Logiciel de gestion pour atelier de couture : suivi des clients, commandes, mensurations, équipe et paiements en francs CFA.",
+  featureList: [
+    "Gestion des clients et de leur historique",
+    "Suivi des commandes de couture",
+    "Fiches de mensurations",
+    "Suivi des acomptes, paiements et dépenses en XAF",
+    "Espace indépendant pour chaque atelier",
+  ],
+};
+
 export default function Home() {
   return (
     <main className="landing">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <header className="landingHeader">
         <div className="landingHeaderInner">
           <Link href="/" className="landingBrand" aria-label="CoutureFlow, accueil">
