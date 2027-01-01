@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveAtelier } from "@/lib/atelier";
 
 export type FinanceState = { error?: string; success?: string };
 
@@ -15,10 +15,7 @@ export async function recordPayment(_state: FinanceState, fd: FormData): Promise
     return { error: "Vérifiez le montant et le moyen de paiement." };
   }
 
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return { error: "Session expirée. Reconnectez-vous." };
-
+  const { supabase } = await getActiveAtelier();
   const { error } = await supabase.rpc("record_order_payment", {
     p_order_id: orderId,
     p_amount: amount,
@@ -42,18 +39,14 @@ export async function recordExpense(_state: FinanceState, fd: FormData): Promise
   const category = String(fd.get("category") ?? "").trim();
   const amount = Number(fd.get("amount"));
   const spentAt = String(fd.get("spent_at") ?? "");
-  const atelierId = String(fd.get("atelier_id") ?? "");
 
-  if (!/^[0-9a-f-]{36}$/i.test(atelierId) || label.length < 2 || label.length > 120 || !Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
+  if (label.length < 2 || label.length > 120 || !Number.isFinite(amount) || amount <= 0 || amount > 100000000 || category.length > 60) {
     return { error: "Vérifiez le libellé et le montant de la dépense." };
   }
 
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return { error: "Session expirée. Reconnectez-vous." };
-
+  const { supabase, atelier } = await getActiveAtelier();
   const { error } = await supabase.from("expenses").insert({
-    atelier_id: atelierId,
+    atelier_id: atelier.id,
     label,
     category: category || null,
     amount,
