@@ -27,14 +27,15 @@ export default function AuthForm() {
           }
           throw error;
         }
+        // Link legacy customer records even when middleware supplied a protected "next" URL.
+        const linkResponse = await fetch("/api/client/link", { method: "POST" });
+        if (!linkResponse.ok) throw new Error("Impossible de synchroniser votre espace client. Réessayez.");
         const next = new URLSearchParams(window.location.search).get("next");
         if (next?.startsWith("/") && !next.startsWith("//")) {
           router.replace(next);
         } else {
-          // Also link accounts that were verified before the customer portal was introduced.
-          const linkResponse = await fetch("/api/client/link", { method: "POST" });
-          if (!linkResponse.ok) throw new Error("Impossible de synchroniser votre espace client. Réessayez.");
-          const { data: portalData } = await supabase.rpc("get_client_portal_data");
+          const { data: portalData, error: portalError } = await supabase.rpc("get_client_portal_data");
+          if (portalError) throw new Error("Impossible de charger votre espace. Réessayez.");
           const hasClientProfile = Array.isArray((portalData as { clients?: unknown[] } | null)?.clients)
             && ((portalData as { clients: unknown[] }).clients.length > 0);
           router.replace(hasClientProfile ? "/portail-client" : "/atelier");
