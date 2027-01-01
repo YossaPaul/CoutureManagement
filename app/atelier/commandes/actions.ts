@@ -22,6 +22,7 @@ export async function createOrder(_state: OrderState, formData: FormData): Promi
 
   const { supabase, atelier } = await getActiveAtelier();
   if (!await hasAtelierPermission(supabase, atelier.id, "orders.write")) return { error: "Vous n’avez pas l’autorisation de créer une commande." };
+  if (deposit > 0 && !await hasAtelierPermission(supabase, atelier.id, "finance.write")) return { error: "Seuls le propriétaire et le responsable peuvent enregistrer un acompte initial." };
   const { data: client } = await supabase.from("clients").select("id").eq("id", clientId).eq("atelier_id", atelier.id).maybeSingle();
   if (!client) return { error: "Ce client n'appartient pas à l'atelier sélectionné." };
 
