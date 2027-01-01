@@ -11,24 +11,31 @@ function safeNext(value: string | null): string {
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
+  const next = safeNext(url.searchParams.get("next"));
+  const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
-  const next = safeNext(url.searchParams.get("next"));
+  const supabase = await createClient();
 
-  if (!tokenHash || !type || !allowedTypes.includes(type)) {
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      return NextResponse.redirect(new URL("/connexion?error=expired_link", request.url));
+    }
+  } else if (tokenHash && type && allowedTypes.includes(type)) {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    if (error) {
+      return NextResponse.redirect(new URL("/connexion?error=expired_link", request.url));
+    }
+  } else {
     return NextResponse.redirect(new URL("/connexion?error=invalid_link", request.url));
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-
-  if (error) {
-    return NextResponse.redirect(new URL("/connexion?error=expired_link", request.url));
-  }
-
-  if (type === "invite") {
-    const { error: acceptError } = await supabase.rpc("accept_atelier_invitation");
-    if (acceptError) {
+  // Only the invitation callback attempts membership activation. The SQL function
+  // independently verifies the signed-in user's email and pending invitation.
+  if (type === "invite" || next === "/atelier/equipe") {
+    const { error } = await supabase.rpc("accept_atelier_invitation");
+    if (error) {
       await supabase.auth.signOut();
       return NextResponse.redirect(new URL("/connexion?error=invite_acceptance", request.url));
     }
