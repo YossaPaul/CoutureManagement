@@ -36,6 +36,8 @@ const labels: Record<string, string> = {
   fitting: "Essayage", ready: "Prête", delivered: "Livrée", cancelled: "Annulée",
 };
 
+function dateTime(value: string) { return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
+
 function date(value: string | null) {
   if (!value) return "À confirmer";
   return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(new Date(value));
@@ -77,7 +79,7 @@ export default async function ClientPortalPage() {
       <section className="panel" style={{marginTop:18}}>
         <div className="panelhead"><h2>Mes rendez-vous</h2><span className="pill">{clients.reduce((sum,client)=>sum+client.appointments.length,0)} demande(s)</span></div>
         <AppointmentForm clients={clients}/>
-        {clients.some(client=>client.appointments.length) ? <div className="portalAppointmentList">{clients.flatMap(client=>client.appointments.map(item=><article key={item.id}><strong>{client.atelier_name}</strong><p className="muted">{date(item.requested_at)} · {appointmentLabels[item.status] ?? item.status}</p>{item.note && <p>{item.note}</p>}{item.staff_note && <p className="muted">Réponse de l’atelier : {item.staff_note}</p>}</article>))}</div> : <p className="emptyhint">Vous n’avez pas encore de demande de rendez-vous.</p>}
+        {clients.some(client=>client.appointments.length) ? <div className="portalAppointmentList">{clients.flatMap(client=>client.appointments.map(item=><article key={item.id}><strong>{client.atelier_name}</strong><p className="muted">{dateTime(item.requested_at)} · {appointmentLabels[item.status] ?? item.status}</p>{item.note && <p>{item.note}</p>}{item.staff_note && <p className="muted">Réponse de l’atelier : {item.staff_note}</p>}</article>))}</div> : <p className="emptyhint">Vous n’avez pas encore de demande de rendez-vous.</p>}
       </section>
       <section className="panel" style={{marginTop:18}}>
         <div className="panelhead"><h2>Mes mensurations</h2></div>
