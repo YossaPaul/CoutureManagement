@@ -34,7 +34,10 @@ export default function AuthForm() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { full_name: name.trim() } },
+          options: {
+            data: { full_name: name.trim() },
+            emailRedirectTo: `${window.location.origin}/auth/confirm?next=%2Fatelier`,
+          },
         });
         if (error) throw error;
         if (data.session) {
