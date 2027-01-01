@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SignOutButton from "@/app/atelier/sign-out";
+import AppointmentForm from "./appointment-form";
 
 export const metadata = { title: "Mon espace client | CoutureFlow" };
 
@@ -19,6 +20,7 @@ type PortalMeasurement = {
   measurements: Record<string, unknown>;
   created_at: string;
 };
+type PortalAppointment = { id: string; requested_at: string; note: string | null; status: string; staff_note: string | null; created_at: string };
 type PortalClient = {
   client_id: string;
   client_name: string;
@@ -27,7 +29,7 @@ type PortalClient = {
   measurements: PortalMeasurement[];
 };
 
-const labels: Record<string, string> = {
+const appointmentLabels: Record<string,string> = { pending:"En attente", approved:"Acceptée", rejected:"Refusée", cancelled:"Annulée" };\nconst labels: Record<string, string> = {
   pending: "En attente", confirmed: "Confirmée", in_progress: "En confection",
   fitting: "Essayage", ready: "Prête", delivered: "Livrée", cancelled: "Annulée",
 };
