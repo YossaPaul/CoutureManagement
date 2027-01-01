@@ -32,7 +32,8 @@ export default function AuthForm() {
           router.replace(next);
         } else {
           // Also link accounts that were verified before the customer portal was introduced.
-          await fetch("/api/client/link", { method: "POST" });
+          const linkResponse = await fetch("/api/client/link", { method: "POST" });
+          if (!linkResponse.ok) throw new Error("Impossible de synchroniser votre espace client. Réessayez.");
           const { data: portalData } = await supabase.rpc("get_client_portal_data");
           const hasClientProfile = Array.isArray((portalData as { clients?: unknown[] } | null)?.clients)
             && ((portalData as { clients: unknown[] }).clients.length > 0);
