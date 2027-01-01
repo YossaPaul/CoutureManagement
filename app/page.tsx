@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   Scissors, ClipboardList, Users, Wallet, Ruler, ArrowRight,
   ShieldCheck, Sparkles, CalendarDays, CircleCheck, TrendingUp,
-  Menu, Check
+  Check
 } from "lucide-react";
 
 const features = [
