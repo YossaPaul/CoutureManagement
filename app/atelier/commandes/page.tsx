@@ -1,22 +1,16 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveAtelier } from "@/lib/atelier";
 import OrderForm from "./order-form";
 import { updateOrderStatus } from "./actions";
 
 export const metadata = { title: "Commandes | CoutureFlow" };
 const statusLabels: Record<string, string> = {
-  pending: "En attente", in_progress: "En confection", ready: "Prête",
-  delivered: "Livrée", cancelled: "Annulée"
+  pending: "En attente", confirmed: "Confirmée", in_progress: "En confection",
+  fitting: "Essayage", ready: "Prête", delivered: "Livrée", cancelled: "Annulée"
 };
 
 export default async function OrdersPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/connexion");
-  const { data: atelier } = await supabase.from("ateliers").select("id,name").order("created_at").limit(1).maybeSingle();
-  if (!atelier) redirect("/atelier/configuration");
-
+  const { supabase, atelier } = await getActiveAtelier();
   const [{ data: clients }, { data: orders, error }] = await Promise.all([
     supabase.from("clients").select("id,full_name").eq("atelier_id", atelier.id).order("full_name"),
     supabase.from("orders").select("id,reference,status,total_amount,deposit_amount,due_date,created_at,clients(full_name)")
