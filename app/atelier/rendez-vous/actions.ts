@@ -2,6 +2,13 @@
 import { revalidatePath } from "next/cache";
 import { getActiveAtelier } from "@/lib/atelier";
 
+export async function markNotificationsRead() {
+  const { supabase, atelier } = await getActiveAtelier();
+  const { error } = await supabase.from("atelier_notifications").update({ read_at: new Date().toISOString() }).eq("atelier_id", atelier.id).is("read_at", null);
+  if (error) throw new Error("Impossible de mettre à jour les notifications.");
+  revalidatePath("/atelier/rendez-vous");
+}
+
 export async function updateAppointment(formData: FormData) {
   const requestId = String(formData.get("request_id") ?? "");
   const status = String(formData.get("status") ?? "");
