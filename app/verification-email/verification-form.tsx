@@ -68,14 +68,7 @@ export default function VerificationForm({ initialEmail }: { initialEmail: strin
     <form className="authForm" onSubmit={verify}>
       <label>
         Adresse e-mail
-        <input
-          type="email"
-          value={email}
-          onChange={event => setEmail(event.target.value)}
-          autoComplete="email"
-          required
-          placeholder="nom@exemple.com"
-        />
+        <input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" required placeholder="nom@exemple.com" />
       </label>
       <label>
         Code de vérification
@@ -83,7 +76,7 @@ export default function VerificationForm({ initialEmail }: { initialEmail: strin
           className="verificationCodeInput"
           type="text"
           value={token}
-          onChange={event => setToken(event.target.value.replace(/\\D/g, "").slice(0, 6))}
+          onChange={event => setToken(event.target.value.replace(/\D/g, "").slice(0, 6))}
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
@@ -94,9 +87,7 @@ export default function VerificationForm({ initialEmail }: { initialEmail: strin
           aria-describedby="verification-help"
         />
       </label>
-      <p className="verificationHelp" id="verification-help">
-        Saisissez les 6 chiffres envoyés à votre adresse e-mail.
-      </p>
+      <p className="verificationHelp" id="verification-help">Saisissez les 6 chiffres envoyés à votre adresse e-mail.</p>
       {message && <p className={error ? "authMessage authMessageError" : "authMessage"} role={error ? "alert" : "status"}>{message}</p>}
       <button className="primary authSubmit" disabled={busy || token.length !== 6}>
         {busy ? "Vérification…" : "Vérifier mon adresse"}
@@ -104,7 +95,7 @@ export default function VerificationForm({ initialEmail }: { initialEmail: strin
       <div className="verificationResend">
         <span>Vous n'avez pas reçu le code ?</span>
         <button type="button" onClick={resendCode} disabled={busy || resendIn > 0 || !email.trim()}>
-          {resendIn > 0 ? `Renvoyer dans ${resendIn}s` : "Renvoyer le code"}
+          {resendIn > 0 ? \`Renvoyer dans \${resendIn}s\` : "Renvoyer le code"}
         </button>
       </div>
       <p className="authSwitch"><a href="/connexion">Retour à la connexion</a></p>
