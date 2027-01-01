@@ -4,7 +4,9 @@
 
 Ajouter la variable d'environnement **SUPABASE_SERVICE_ROLE_KEY** dans Vercel (Preview d'abord, puis Production uniquement après validation). Utiliser la clé secrète serveur du projet Supabase, jamais une clé publishable/anon. Cette variable ne doit jamais porter le préfixe `NEXT_PUBLIC_` et ne doit jamais être exposée dans le navigateur ou les journaux.
 
-Définir également `NEXT_PUBLIC_SITE_URL` sur l'URL publique de l'environnement concerné afin que les liens d'invitation reviennent vers le bon domaine.
+Définir également `NEXT_PUBLIC_SITE_URL` sur l'URL publique de l'environnement concerné afin que les liens d'invitation reviennent vers le bon domaine. Ajouter cette URL à la liste des URLs de redirection autorisées dans Supabase Auth. Pour Preview, utiliser l'URL Preview du déploiement testé.
+
+Dans le modèle d'e-mail **Invite user** de Supabase Auth, conserver le lien de confirmation Supabase (`{{ .ConfirmationURL }}`) afin que le paramètre de redirection configuré par l'application soit respecté. Le callback `/auth/confirm` prend en charge le retour PKCE (`code`) et le retour `token_hash`.
 
 ## Parcours
 
