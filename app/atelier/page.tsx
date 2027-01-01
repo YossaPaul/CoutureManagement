@@ -27,6 +27,8 @@ export default async function AtelierPage() {
         <a className="quickLink" href="/atelier/clients">Clients<span>Répertoire et coordonnées</span></a>
         <a className="quickLink" href="/atelier/commandes">Commandes<span>Suivi de confection</span></a>
         <a className="quickLink" href="/atelier/mesures">Mesures<span>Fiches de mensurations</span></a>
+        <a className="quickLink" href="/atelier/modeles">Modèles<span>Catalogue de créations</span></a>
+        <a className="quickLink" href="/atelier/finances">Finances<span>Paiements et dépenses</span></a>
       </div>
       <SignOutButton />
     </section>
