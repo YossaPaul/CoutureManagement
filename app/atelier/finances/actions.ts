@@ -10,25 +10,17 @@ export async function recordPayment(_state: FinanceState, fd: FormData): Promise
   const amount = Number(fd.get("amount"));
   const method = String(fd.get("method") ?? "cash");
   const allowedMethods = ["cash", "mobile_money", "bank_transfer", "other"];
+  if (!orderId || !Number.isFinite(amount) || amount <= 0 || amount > 100000000 || !allowedMethods.includes(method)) return { error: "Vérifiez le montant et le moyen de paiement." };
 
-  if (!orderId || !Number.isFinite(amount) || amount <= 0 || amount > 100000000 || !allowedMethods.includes(method)) {
-    return { error: "Vérifiez le montant et le moyen de paiement." };
-  }
+  const { supabase, atelier } = await getActiveAtelier();
+  const { data: order } = await supabase.from("orders").select("id").eq("id", orderId).eq("atelier_id", atelier.id).maybeSingle();
+  if (!order) return { error: "Cette commande n'appartient pas à l'atelier sélectionné." };
 
-  const { supabase } = await getActiveAtelier();
-  const { error } = await supabase.rpc("record_order_payment", {
-    p_order_id: orderId,
-    p_amount: amount,
-    p_method: method
-  });
-
+  const { error } = await supabase.rpc("record_order_payment", { p_order_id: orderId, p_amount: amount, p_method: method });
   if (error) {
-    if (error.message.includes("outstanding order balance")) {
-      return { error: "Ce paiement dépasse le solde restant de la commande." };
-    }
+    if (error.message.includes("outstanding order balance")) return { error: "Ce paiement dépasse le solde restant de la commande." };
     return { error: "Impossible d'enregistrer le paiement. Vérifiez la commande et vos accès." };
   }
-
   revalidatePath("/atelier/finances");
   revalidatePath("/atelier/commandes");
   return { success: "Paiement enregistré." };
@@ -39,22 +31,14 @@ export async function recordExpense(_state: FinanceState, fd: FormData): Promise
   const category = String(fd.get("category") ?? "").trim();
   const amount = Number(fd.get("amount"));
   const spentAt = String(fd.get("spent_at") ?? "");
-
-  if (label.length < 2 || label.length > 120 || !Number.isFinite(amount) || amount <= 0 || amount > 100000000 || category.length > 60) {
-    return { error: "Vérifiez le libellé et le montant de la dépense." };
-  }
+  if (label.length < 2 || label.length > 120 || !Number.isFinite(amount) || amount <= 0 || amount > 100000000 || category.length > 60) return { error: "Vérifiez le libellé et le montant de la dépense." };
 
   const { supabase, atelier } = await getActiveAtelier();
   const { error } = await supabase.from("expenses").insert({
-    atelier_id: atelier.id,
-    label,
-    category: category || null,
-    amount,
+    atelier_id: atelier.id, label, category: category || null, amount,
     spent_at: spentAt || new Date().toISOString().slice(0, 10)
   });
-
   if (error) return { error: "Impossible d'enregistrer la dépense." };
-
   revalidatePath("/atelier/finances");
   return { success: "Dépense enregistrée." };
 }
