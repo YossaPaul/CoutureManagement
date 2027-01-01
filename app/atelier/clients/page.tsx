@@ -48,13 +48,13 @@ export default async function ClientsPage() {
               </table>
             </div>
           ) : (
-            <p className="emptyhint">Aucun client pour le moment. Ajoutez votre premier client avec le formulaire.</p>
+            <p className="emptyhint">Aucun client pour le moment. {canWrite ? "Ajoutez votre premier client avec le formulaire." : "Les clients ajoutés par l’atelier apparaîtront ici."}</p>
           )}
         </div>
-        <section className="panel">
+        {canWrite && <section className="panel">
           <div className="panelhead"><h2>Nouveau client</h2></div>
           <ClientForm />
-        </section>
+        </section>}
       </section>
     </main>
   );
