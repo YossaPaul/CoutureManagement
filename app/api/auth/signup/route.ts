@@ -15,25 +15,40 @@ export async function POST(request: Request) {
     }
 
     const admin = createAdminClient();
+    let userId: string | null = null;
     const { data, error } = await admin.auth.admin.createUser({
       email, password, email_confirm: false, user_metadata: { full_name: name },
     });
-    if (error || !data.user) {
-      console.warn("CoutureFlow signup could not create a pending account");
-      return NextResponse.json({ error: "Impossible de créer ce compte. Vérifiez l'adresse e-mail ou connectez-vous si vous avez déjà un compte." }, { status: 400 });
+
+    if (!error && data.user) {
+      userId = data.user.id;
+    } else {
+      // Support pending accounts created before the Resend-only flow was installed.
+      const { data: listed } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const pending = listed?.users.find(user => user.email?.toLowerCase() === email && !user.email_confirmed_at);
+      if (!pending) {
+        return NextResponse.json({ error: "Impossible de créer ce compte. Vérifiez l'adresse e-mail ou connectez-vous si vous avez déjà un compte." }, { status: 400 });
+      }
+      userId = pending.id;
     }
 
     const code = generateEmailOtp();
-    const codeHash = hashEmailOtp(email, data.user.id, code);
+    const codeHash = hashEmailOtp(email, userId, code);
     const { data: issueStatus, error: issueError } = await admin.rpc("issue_email_verification_code", {
-      p_user_id: data.user.id, p_email: email, p_code_hash: codeHash,
+      p_user_id: userId, p_email: email, p_code_hash: codeHash,
     });
     if (issueError || issueStatus !== "ok") {
-      console.error("Could not issue CoutureFlow verification code", issueError?.message || issueStatus);
-      return NextResponse.json({ error: "Le compte a été créé, mais le code n'a pas pu être préparé. Utilisez le renvoi du code." }, { status: 503 });
+      const message = issueStatus === "cooldown" ? "Un code vient d'être envoyé. Patientez une minute avant de réessayer."
+        : issueStatus === "rate_limited" ? "Limite de renvoi atteinte. Réessayez dans une heure."
+        : "Le code n'a pas pu être préparé. Réessayez dans un instant.";
+      return NextResponse.json({ error: message }, { status: 429 });
     }
 
-    await sendEmailOtp(email, code);
+    try {
+      await sendEmailOtp(email, code);
+    } catch {
+      return NextResponse.json({ error: "Le compte est prêt, mais l'e-mail n'a pas pu être envoyé. Ouvrez la page de vérification et utilisez « Renvoyer le code »." , accountCreated: true }, { status: 503 });
+    }
     return NextResponse.json({ ok: true, email }, { status: 201 });
   } catch (error) {
     console.error("CoutureFlow signup request failed", error instanceof Error ? error.message : "unknown");
