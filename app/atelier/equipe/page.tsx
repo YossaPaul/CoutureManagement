@@ -1,12 +1,29 @@
 import { getActiveAtelier } from "@/lib/atelier";
 import { hasAtelierPermission, ROLE_DESCRIPTIONS, ROLE_LABELS, type AtelierRole } from "@/lib/atelier-permissions";
 import { removeAtelierMember, updateAtelierMemberRole } from "./actions";
+import { inviteAtelierMember } from "./invitation-actions";
 
 export const metadata = { title: "Équipe | CoutureFlow" };
 
 const roleOptions: AtelierRole[] = ["manager", "tailor", "assistant"];
 
-export default async function AtelierTeamPage() {
+const inviteMessages: Record<string, string> = {
+  sent: "Invitation envoyée. Le membre apparaîtra dans l'équipe après avoir confirmé son adresse.",
+  invalid_email: "Saisissez une adresse e-mail valide.",
+  invalid_role: "Le rôle sélectionné n'est pas autorisé.",
+  forbidden: "Vous n'avez pas le droit d'inviter des membres.",
+  admin_config: "La configuration serveur des invitations est incomplète. Contactez l'administrateur.",
+  already_pending: "Une invitation est déjà en attente pour cette adresse.",
+  already_member: "Cette adresse appartient déjà à un membre de cet atelier.",
+  account_exists: "Cette adresse possède déjà un compte CoutureFlow. La procédure d'ajout d'un compte existant sera disponible prochainement.",
+  database: "Impossible de vérifier les invitations. Réessayez plus tard.",
+  email_failed: "Supabase n'a pas pu envoyer l'invitation. Vérifiez la configuration e-mail.",
+  invite_record_failed: "L'e-mail a peut-être été envoyé, mais l'invitation n'a pas pu être enregistrée. Contactez l'administrateur avant de renvoyer.",
+};
+
+export default async function AtelierTeamPage({ searchParams }: { searchParams: Promise<{ invite?: string }> }) {
+  const params = await searchParams;
+  const inviteMessage = params.invite ? inviteMessages[params.invite] : undefined;
   const { supabase, atelier, user } = await getActiveAtelier();
   const canManage = await hasAtelierPermission(supabase, atelier.id, "team.manage");
   const { data: members, error } = await supabase
@@ -27,6 +44,26 @@ export default async function AtelierTeamPage() {
         </div>
         <a className="secondaryLink" href="/atelier">Retour à l'atelier</a>
       </div>
+
+      {inviteMessage && <p className={params.invite === "sent" ? "authMessage" : "formError"} role="status">{inviteMessage}</p>}
+
+      {canManage && <section className="panel" style={{ marginBottom: 22 }}>
+        <div className="panelhead"><h2>Inviter un employé</h2></div>
+        <p className="sub">Un e-mail sécurisé sera envoyé. Le membre rejoindra l'atelier après confirmation de son adresse.</p>
+        <form action={inviteAtelierMember} className="authForm" style={{ maxWidth: 560 }}>
+          <label>Adresse e-mail
+            <input type="email" name="email" required maxLength={254} placeholder="employe@exemple.com" />
+          </label>
+          <label>Rôle
+            <select name="role" defaultValue="tailor" required>
+              <option value="manager">Responsable</option>
+              <option value="tailor">Couturier</option>
+              <option value="assistant">Assistant</option>
+            </select>
+          </label>
+          <button className="primary authSubmit" type="submit">Envoyer l'invitation</button>
+        </form>
+      </section>}
 
       <section className="panel" style={{ marginBottom: 22 }}>
         <div className="panelhead">
