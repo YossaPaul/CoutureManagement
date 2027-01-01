@@ -22,7 +22,8 @@ export default async function AtelierPage() {
       <p className="eyebrow">ESPACE SÉCURISÉ</p>
       <h1 className="authTitle">Bienvenue chez {atelier.name}</h1>
       <p className="sub">Connecté avec {user.email ?? "votre compte"}.</p>
-      <p className="authMessage">Votre atelier est créé. Nous allons maintenant connecter vos clients, commandes et mesures à votre espace de gestion.</p>
+      <p className="authMessage">Votre atelier est créé. Vous pouvez maintenant commencer à enregistrer vos clients.</p>
+      <p><a className="primary" href="/atelier/clients">Ouvrir la gestion des clients</a></p>
       <SignOutButton />
     </section>
   </main>;
