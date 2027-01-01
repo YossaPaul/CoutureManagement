@@ -282,3 +282,12 @@ button:disabled{cursor:not-allowed;opacity:.6}
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+.verificationCodeInput{font:700 24px Manrope,sans-serif!important;letter-spacing:9px;text-align:center}
+.verificationHelp{margin:-8px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.verificationResend{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.verificationResend button{border:0;background:none;color:var(--green);font-size:11px;font-weight:700;cursor:pointer;padding:5px}
+.verificationResend button:disabled{color:#a3ada5;cursor:not-allowed}
+.authMessageError{color:#a33b32;background:#fff0ee}
+.authSwitch a{color:var(--green);font-weight:700}
