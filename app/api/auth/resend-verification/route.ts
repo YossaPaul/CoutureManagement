@@ -16,20 +16,28 @@ export async function POST(request: Request) {
     const { data: record, error: lookupError } = await admin.from("email_verification_codes")
       .select("user_id").eq("email", email).maybeSingle();
 
+    let userId: string | null = lookupError ? null : record?.user_id || null;
+    if (!userId) {
+      // Also support users who signed up before the Resend OTP migration.
+      const { data: listed } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const pending = listed?.users.find(user => user.email?.toLowerCase() === email && !user.email_confirmed_at);
+      userId = pending?.id || null;
+    }
+
     // Keep the response generic to avoid disclosing account existence.
-    if (lookupError || !record?.user_id) {
+    if (!userId) {
       return NextResponse.json({ ok: true, message: "Si un compte en attente existe pour cette adresse, un nouveau code sera envoyé." });
     }
 
-    const { data: userResult } = await admin.auth.admin.getUserById(record.user_id);
+    const { data: userResult } = await admin.auth.admin.getUserById(userId);
     if (!userResult.user || userResult.user.email_confirmed_at) {
       return NextResponse.json({ ok: true, message: "Si un compte en attente existe pour cette adresse, un nouveau code sera envoyé." });
     }
 
     const code = generateEmailOtp();
-    const codeHash = hashEmailOtp(email, record.user_id, code);
+    const codeHash = hashEmailOtp(email, userId, code);
     const { data: issueStatus, error: issueError } = await admin.rpc("issue_email_verification_code", {
-      p_user_id: record.user_id, p_email: email, p_code_hash: codeHash,
+      p_user_id: userId, p_email: email, p_code_hash: codeHash,
     });
     if (issueError || issueStatus !== "ok") {
       const message = issueStatus === "cooldown"
