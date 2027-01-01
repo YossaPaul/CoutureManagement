@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getActiveAtelier } from "@/lib/atelier";
+import { hasAtelierPermission } from "@/lib/atelier-permissions";
 import OrderForm from "./order-form";
 import { updateOrderStatus } from "./actions";
 
@@ -11,6 +13,7 @@ const statusLabels: Record<string, string> = {
 
 export default async function OrdersPage() {
   const { supabase, atelier } = await getActiveAtelier();
+  if (!await hasAtelierPermission(supabase, atelier.id, "orders.read")) redirect("/atelier");
   const [{ data: clients }, { data: orders, error }] = await Promise.all([
     supabase.from("clients").select("id,full_name").eq("atelier_id", atelier.id).order("full_name"),
     supabase.from("orders").select("id,reference,status,total_amount,deposit_amount,due_date,created_at,clients(full_name)")
