@@ -37,5 +37,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/atelier/:path*"],
+  matcher: ["/atelier/:path*", "/portail-client/:path*"],
 };
