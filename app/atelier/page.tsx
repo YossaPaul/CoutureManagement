@@ -21,7 +21,7 @@ export default async function AtelierPage() {
       <div className="quickLinks">
         <a className="quickLink" href="/atelier/clients">Clients<span>Répertoire et coordonnées</span></a>
         {canReadOrders && <a className="quickLink" href="/atelier/commandes">Commandes<span>Suivi de confection</span></a>}
-        <a className="quickLink" href="/atelier/mesures">Mesures<span>Fiches de mensurations</span></a>
+        <a className="quickLink" href="/atelier/rendez-vous">Rendez-vous<span>Demandes clients et notifications</span></a>\n        <a className="quickLink" href="/atelier/mesures">Mesures<span>Fiches de mensurations</span></a>
         <a className="quickLink" href="/atelier/modeles">Modèles<span>Catalogue de créations</span></a>
         {canReadFinance && <a className="quickLink" href="/atelier/finances">Finances<span>Paiements et dépenses</span></a>}
         {canManageTeam && <a className="quickLink" href="/atelier/equipe">Équipe<span>Gérer les membres et les rôles</span></a>}
