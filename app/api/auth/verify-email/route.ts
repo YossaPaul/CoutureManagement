@@ -46,10 +46,10 @@ export async function POST(request: Request) {
     }
     // A verified address can safely claim only unlinked client records with the exact same email.
     // This runs server-side with the service-role client, after successful OTP validation.
-    const { error: linkError } = await admin.from("clients")
-      .update({ user_id: result.user_id })
-      .ilike("email", email)
-      .or(`user_id.is.null,user_id.eq.${result.user_id}`);
+    const { error: linkError } = await admin.rpc("link_verified_client_profiles", {
+      p_user_id: result.user_id,
+      p_email: email,
+    });
     if (linkError) {
       console.error("Verified customer profile linking failed", linkError.message);
     }
