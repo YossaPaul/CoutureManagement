@@ -42,8 +42,9 @@ export async function recordExpense(_state: FinanceState, fd: FormData): Promise
   const category = String(fd.get("category") ?? "").trim();
   const amount = Number(fd.get("amount"));
   const spentAt = String(fd.get("spent_at") ?? "");
+  const atelierId = String(fd.get("atelier_id") ?? "");
 
-  if (label.length < 2 || label.length > 120 || !Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
+  if (!/^[0-9a-f-]{36}$/i.test(atelierId) || label.length < 2 || label.length > 120 || !Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
     return { error: "Vérifiez le libellé et le montant de la dépense." };
   }
 
@@ -51,17 +52,8 @@ export async function recordExpense(_state: FinanceState, fd: FormData): Promise
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return { error: "Session expirée. Reconnectez-vous." };
 
-  const { data: atelier } = await supabase
-    .from("ateliers")
-    .select("id")
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (!atelier) return { error: "Atelier introuvable." };
-
   const { error } = await supabase.from("expenses").insert({
-    atelier_id: atelier.id,
+    atelier_id: atelierId,
     label,
     category: category || null,
     amount,
