@@ -160,18 +160,37 @@ with check (exists (
 -- Team membership is visible to workshop members; only the owner manages it.
 drop policy if exists members_manage_owner on public.atelier_members;
 drop policy if exists members_select_same_atelier on public.atelier_members;
+drop policy if exists members_insert_staff on public.atelier_members;
+drop policy if exists members_update_staff on public.atelier_members;
+drop policy if exists members_delete_staff on public.atelier_members;
 create policy members_select_same_atelier on public.atelier_members
 for select to authenticated
 using (private.has_atelier_role(atelier_id, array['owner','manager','tailor','assistant']));
-create policy members_manage_owner on public.atelier_members
-for all to authenticated
+create policy members_insert_staff on public.atelier_members
+for insert to authenticated
+with check (
+  role in ('manager','tailor','assistant')
+  and exists (select 1 from public.ateliers a
+              where a.id = atelier_members.atelier_id and a.owner_id = (select auth.uid()))
+);
+create policy members_update_staff on public.atelier_members
+for update to authenticated
 using (
-  exists (select 1 from public.ateliers a
-          where a.id = atelier_members.atelier_id and a.owner_id = (select auth.uid()))
+  role <> 'owner'
+  and exists (select 1 from public.ateliers a
+              where a.id = atelier_members.atelier_id and a.owner_id = (select auth.uid()))
 )
 with check (
-  exists (select 1 from public.ateliers a
-          where a.id = atelier_members.atelier_id and a.owner_id = (select auth.uid()))
+  role in ('manager','tailor','assistant')
+  and exists (select 1 from public.ateliers a
+              where a.id = atelier_members.atelier_id and a.owner_id = (select auth.uid()))
+);
+create policy members_delete_staff on public.atelier_members
+for delete to authenticated
+using (
+  role <> 'owner'
+  and exists (select 1 from public.ateliers a
+              where a.id = atelier_members.atelier_id and a.owner_id = (select auth.uid()))
 );
 
 -- Restrict the transactional RPCs too: RLS alone does not protect SECURITY INVOKER
