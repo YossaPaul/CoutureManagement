@@ -4,7 +4,7 @@ import { markNotificationsRead, updateAppointment } from "./actions";
 
 export const metadata = { title: "Rendez-vous | CoutureFlow" };
 const statusLabels: Record<string,string> = { pending:"En attente",approved:"Acceptée",rejected:"Refusée",cancelled:"Annulée" };
-function formatDate(value:string) { return new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)); }
+function formatDate(value:string) { return new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Douala"}).format(new Date(value)); }
 
 export default async function AppointmentsPage() {
   const { supabase, atelier } = await getActiveAtelier();
