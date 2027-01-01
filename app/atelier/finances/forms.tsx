@@ -44,11 +44,12 @@ export function PaymentForm({ orders }: { orders: OrderOption[] }) {
   );
 }
 
-export function ExpenseForm() {
+export function ExpenseForm({ atelierId }: { atelierId: string }) {
   const [state, action, pending] = useActionState(recordExpense, initial);
 
   return (
     <form action={action} className="clientForm">
+      <input type="hidden" name="atelier_id" value={atelierId} />
       <label>Libellé *<input name="label" required minLength={2} maxLength={120} placeholder="Achat de tissu…" /></label>
       <label>Catégorie<input name="category" maxLength={60} placeholder="Fournitures, transport…" /></label>
       <label>Montant (XAF) *<input name="amount" type="number" min="1" step="1" required /></label>
