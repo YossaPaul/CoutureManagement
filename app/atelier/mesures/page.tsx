@@ -1,20 +1,15 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveAtelier } from "@/lib/atelier";
 import MeasurementForm from "./measurement-form";
 
 export const metadata = { title: "Mesures | CoutureFlow" };
 
 export default async function MeasurementsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/connexion");
-  const { data: atelier } = await supabase.from("ateliers").select("id,name").order("created_at").limit(1).maybeSingle();
-  if (!atelier) redirect("/atelier/configuration");
+  const { supabase, atelier } = await getActiveAtelier();
   const [{ data: clients }, { data: profiles, error }] = await Promise.all([
-    supabase.from("clients").select("id,full_name").eq("atelier_id",atelier.id).order("full_name"),
+    supabase.from("clients").select("id,full_name").eq("atelier_id", atelier.id).order("full_name"),
     supabase.from("measurement_profiles").select("id,label,measurements,notes,created_at,clients!inner(id,full_name,atelier_id)")
-      .eq("clients.atelier_id",atelier.id).order("created_at",{ascending:false})
+      .eq("clients.atelier_id", atelier.id).order("created_at", { ascending: false })
   ]);
   return <main className="content">
     <div className="headrow"><div><p className="eyebrow">DOSSIERS CLIENTS</p><h1 className="heading">Mesures</h1><p className="sub">Fiches de mensurations de {atelier.name} (en centimètres).</p></div>
