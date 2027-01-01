@@ -17,8 +17,8 @@ export default function AuthForm() {
     setBusy(true);
     setMessage("");
     try {
-      const supabase = createClient();
       if (mode === "login") {
+        const supabase = createClient();
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) {
           if (/email not confirmed/i.test(error.message)) {
@@ -31,21 +31,14 @@ export default function AuthForm() {
         router.replace(next?.startsWith("/") && !next.startsWith("//") ? next : "/atelier");
         router.refresh();
       } else {
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            data: { full_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/confirm?next=%2Fatelier`,
-          },
+        const response = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email: email.trim(), password }),
         });
-        if (error) throw error;
-        if (data.session) {
-          router.replace("/atelier");
-          router.refresh();
-        } else {
-          router.push(`/verification-email?email=${encodeURIComponent(email.trim())}`);
-        }
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Impossible de créer le compte.");
+        router.push(`/verification-email?email=${encodeURIComponent(email.trim())}`);
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Une erreur est survenue. Réessayez.");
