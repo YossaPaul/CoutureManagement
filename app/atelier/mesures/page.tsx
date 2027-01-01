@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { getActiveAtelier } from "@/lib/atelier";
+import { hasAtelierPermission } from "@/lib/atelier-permissions";
 import MeasurementForm from "./measurement-form";
 
 export const metadata = { title: "Mesures | CoutureFlow" };
 
 export default async function MeasurementsPage() {
   const { supabase, atelier } = await getActiveAtelier();
+  const canWrite = await hasAtelierPermission(supabase, atelier.id, "measurements.write");
   const [{ data: clients }, { data: profiles, error }] = await Promise.all([
     supabase.from("clients").select("id,full_name").eq("atelier_id", atelier.id).order("full_name"),
     supabase.from("measurement_profiles").select("id,label,measurements,notes,created_at,clients!inner(id,full_name,atelier_id)")
@@ -23,7 +25,7 @@ export default async function MeasurementsPage() {
             <td>{new Date(p.created_at).toLocaleDateString("fr-FR")}</td></tr>)}</tbody>
         </table></div>:<p className="emptyhint">Aucune fiche de mesures pour le moment.</p>}
       </section>
-      <section className="panel"><div className="panelhead"><h2>Nouvelle fiche</h2></div><MeasurementForm clients={clients??[]}/></section>
+      {canWrite && <section className="panel"><div className="panelhead"><h2>Nouvelle fiche</h2></div><MeasurementForm clients={clients??[]}/></section>}
     </div>
   </main>;
 }
