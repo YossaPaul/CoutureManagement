@@ -51,28 +51,19 @@ export async function createOrder(_state: OrderState, formData: FormData): Promi
 export async function updateOrderStatus(formData: FormData): Promise<void> {
   const orderId = String(formData.get("order_id") ?? "");
   const status = String(formData.get("status") ?? "");
-  const allowed = ["pending", "in_progress", "ready", "delivered", "cancelled"];
+  const allowed = ["pending", "confirmed", "in_progress", "fitting", "ready", "delivered", "cancelled"];
   if (!orderId || !allowed.includes(status)) return;
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
-  const { data: atelier } = await supabase.from("ateliers").select("id").order("created_at").limit(1).maybeSingle();
-  if (!atelier) return;
 
-  const { data: order } = await supabase
-    .from("orders")
-    .update({ status })
-    .eq("id", orderId)
-    .eq("atelier_id", atelier.id)
-    .select("id")
-    .maybeSingle();
-
-  if (!order) return;
-  await supabase.from("order_status_history").insert({
-    order_id: order.id,
-    status,
-    changed_by: user.id
+  const { error } = await supabase.rpc("update_order_status_with_history", {
+    p_order_id: orderId,
+    p_status: status,
+    p_note: null
   });
+
+  if (error) return;
   revalidatePath("/atelier/commandes");
 }
