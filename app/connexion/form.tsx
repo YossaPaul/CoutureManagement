@@ -31,6 +31,8 @@ export default function AuthForm() {
         if (next?.startsWith("/") && !next.startsWith("//")) {
           router.replace(next);
         } else {
+          // Also link accounts that were verified before the customer portal was introduced.
+          await fetch("/api/client/link", { method: "POST" });
           const { data: portalData } = await supabase.rpc("get_client_portal_data");
           const hasClientProfile = Array.isArray((portalData as { clients?: unknown[] } | null)?.clients)
             && ((portalData as { clients: unknown[] }).clients.length > 0);
