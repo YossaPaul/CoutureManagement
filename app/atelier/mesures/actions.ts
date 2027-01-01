@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveAtelier } from "@/lib/atelier";
+import { hasAtelierPermission } from "@/lib/atelier-permissions";
 
 export type MeasurementState = { error?: string; success?: string };
 
@@ -22,6 +23,7 @@ export async function saveMeasurements(_state: MeasurementState, formData: FormD
   if (!clientId || Object.keys(measurements).length === 0) return { error: "Choisissez un client et renseignez au moins une mesure." };
 
   const { supabase, atelier } = await getActiveAtelier();
+  if (!await hasAtelierPermission(supabase, atelier.id, "measurements.write")) return { error: "Vous n’avez pas l’autorisation nécessaire pour cette opération." };
   const { data: client } = await supabase.from("clients").select("id").eq("id",clientId).eq("atelier_id",atelier.id).maybeSingle();
   if (!client) return { error: "Client introuvable dans cet atelier." };
 

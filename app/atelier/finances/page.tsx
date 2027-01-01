@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getActiveAtelier } from "@/lib/atelier";
+import { hasAtelierPermission } from "@/lib/atelier-permissions";
 import {ExpenseForm,PaymentForm} from "./forms";
 export const metadata={title:"Finances | CoutureFlow"};
 export default async function FinancePage(){
  const {supabase,atelier}=await getActiveAtelier();
+ if (!await hasAtelierPermission(supabase, atelier.id, "finance.write")) redirect("/atelier");
  const [{data:orders},{data:payments},{data:expenses}]=await Promise.all([
  supabase.from("orders").select("id,reference,total_amount,deposit_amount").eq("atelier_id",atelier.id).neq("status","cancelled").order("created_at",{ascending:false}),
  supabase.from("payments").select("id,amount,method,paid_at,orders(reference)").eq("atelier_id",atelier.id).order("created_at",{ascending:false}),

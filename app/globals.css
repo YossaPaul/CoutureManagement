@@ -282,3 +282,27 @@ button:disabled{cursor:not-allowed;opacity:.6}
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+.verificationCodeInput{font:700 24px Manrope,sans-serif!important;letter-spacing:9px;text-align:center}
+.verificationHelp{margin:-8px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.verificationResend{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.verificationResend button{border:0;background:none;color:var(--green);font-size:11px;font-weight:700;cursor:pointer;padding:5px}
+.verificationResend button:disabled{color:#a3ada5;cursor:not-allowed}
+.authMessageError{color:#a33b32;background:#fff0ee}
+.authSwitch a{color:var(--green);font-weight:700}
+
+.portalTimeline{margin-top:8px;font-size:11px;color:var(--green)}.portalTimeline summary{cursor:pointer;font-weight:700}.portalTimeline ol{padding-left:17px;margin:8px 0;color:var(--ink)}.portalTimeline li{padding:3px 0}.portalMeasure{padding:15px 0;border-top:1px solid var(--line)}.portalMeasure>div:first-child p{margin:5px 0 12px;font-size:11px}.portalMeasure .measurementGrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.portalMeasure .measurementGrid>div{display:grid;gap:5px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:12px}.portalMeasure .measurementGrid strong{color:var(--green)}
+
+/* Client appointments and atelier notifications */
+.stackForm{display:grid;gap:12px;margin-top:14px}
+.stackForm label{display:grid;gap:6px;color:var(--ink);font-size:12px;font-weight:700}
+.stackForm input,.stackForm textarea,.stackForm select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+.stackForm textarea{resize:vertical}
+.primaryButton{min-height:43px;padding:0 17px;border:0;border-radius:8px;background:#244b36;color:#fff;font-weight:700;cursor:pointer}
+.portalAppointmentList{display:grid;gap:10px;margin-top:17px}
+.portalAppointmentList article,.portalNotifications li{padding:13px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.portalAppointmentList p,.portalNotifications p{margin:5px 0;font-size:12px;line-height:1.55}
+.portalNotifications{display:grid;gap:9px;padding:0;list-style:none}
+.portalNotifications li{font-size:12px}
+@media(max-width:560px){.stackForm{gap:10px}.stackForm input,.stackForm textarea,.stackForm select{font-size:16px}}
