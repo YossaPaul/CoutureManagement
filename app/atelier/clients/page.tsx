@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { getActiveAtelier } from "@/lib/atelier";
+import { hasAtelierPermission } from "@/lib/atelier-permissions";
 import ClientForm from "./client-form";
 
 export const metadata = { title: "Clients | CoutureFlow" };
 
 export default async function ClientsPage() {
   const { supabase, atelier } = await getActiveAtelier();
+  const canWrite = await hasAtelierPermission(supabase, atelier.id, "clients.write");
   const { data: clients, error } = await supabase
     .from("clients")
     .select("id, full_name, phone, email, created_at")
