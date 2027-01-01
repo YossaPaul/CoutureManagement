@@ -26,7 +26,7 @@ export async function inviteAtelierMember(formData: FormData): Promise<void> {
     teamRedirect("forbidden");
   }
 
-  let admin;
+  let admin: ReturnType<typeof createAdminClient>;
   try {
     admin = createAdminClient();
   } catch {
