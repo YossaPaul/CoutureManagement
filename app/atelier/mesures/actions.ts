@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveAtelier } from "@/lib/atelier";
 
 export type MeasurementState = { error?: string; success?: string };
 
@@ -21,11 +21,7 @@ export async function saveMeasurements(_state: MeasurementState, formData: FormD
   const notes = String(formData.get("notes") ?? "").trim().slice(0,1000);
   if (!clientId || Object.keys(measurements).length === 0) return { error: "Choisissez un client et renseignez au moins une mesure." };
 
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return { error: "Session expirée. Reconnectez-vous." };
-  const { data: atelier } = await supabase.from("ateliers").select("id").order("created_at").limit(1).maybeSingle();
-  if (!atelier) return { error: "Aucun atelier associé à votre compte." };
+  const { supabase, atelier } = await getActiveAtelier();
   const { data: client } = await supabase.from("clients").select("id").eq("id",clientId).eq("atelier_id",atelier.id).maybeSingle();
   if (!client) return { error: "Client introuvable dans cet atelier." };
 
