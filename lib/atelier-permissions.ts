@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type AtelierRole = "owner" | "manager" | "tailor" | "assistant";
 export type AtelierPermission =
   | "clients.write"
+  | "orders.read"
   | "orders.write"
   | "orders.update"
   | "measurements.write"
@@ -11,9 +12,9 @@ export type AtelierPermission =
   | "team.manage";
 
 const permissions: Record<AtelierRole, readonly AtelierPermission[]> = {
-  owner: ["clients.write", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write", "team.manage"],
-  manager: ["clients.write", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write"],
-  tailor: ["clients.write", "orders.write", "orders.update", "measurements.write", "models.write"],
+  owner: ["clients.write", "orders.read", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write", "team.manage"],
+  manager: ["clients.write", "orders.read", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write"],
+  tailor: ["clients.write", "orders.read", "orders.write", "orders.update", "measurements.write", "models.write"],
   assistant: [],
 };
 
