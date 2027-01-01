@@ -1,0 +1,53 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export type AtelierRole = "owner" | "manager" | "tailor" | "assistant";
+export type AtelierPermission =
+  | "clients.write"
+  | "orders.write"
+  | "orders.update"
+  | "measurements.write"
+  | "models.write"
+  | "finance.write"
+  | "team.manage";
+
+const permissions: Record<AtelierRole, readonly AtelierPermission[]> = {
+  owner: ["clients.write", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write", "team.manage"],
+  manager: ["clients.write", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write"],
+  tailor: ["clients.write", "orders.write", "orders.update", "measurements.write", "models.write"],
+  assistant: [],
+};
+
+export async function hasAtelierPermission(
+  supabase: SupabaseClient,
+  atelierId: string,
+  permission: AtelierPermission
+): Promise<boolean> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return false;
+
+  const { data: membership, error } = await supabase
+    .from("atelier_members")
+    .select("role")
+    .eq("atelier_id", atelierId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || !membership) return false;
+  const role = membership.role as AtelierRole;
+  return Object.prototype.hasOwnProperty.call(permissions, role)
+    && permissions[role].includes(permission);
+}
+
+export const ROLE_LABELS: Record<AtelierRole, string> = {
+  owner: "Propriétaire",
+  manager: "Responsable",
+  tailor: "Couturier",
+  assistant: "Assistant",
+};
+
+export const ROLE_DESCRIPTIONS: Record<AtelierRole, string> = {
+  owner: "Accès complet, gestion de l'équipe et des paramètres.",
+  manager: "Gestion opérationnelle, commandes et finances.",
+  tailor: "Gestion des clients, mesures, modèles et commandes.",
+  assistant: "Consultation des informations autorisées, sans modification.",
+};
