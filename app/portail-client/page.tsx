@@ -27,9 +27,11 @@ type PortalClient = {
   atelier_name: string;
   orders: PortalOrder[];
   measurements: PortalMeasurement[];
+  appointments: PortalAppointment[];
 };
 
-const appointmentLabels: Record<string,string> = { pending:"En attente", approved:"Acceptée", rejected:"Refusée", cancelled:"Annulée" };\nconst labels: Record<string, string> = {
+const appointmentLabels: Record<string,string> = { pending:"En attente", approved:"Acceptée", rejected:"Refusée", cancelled:"Annulée" };
+const labels: Record<string, string> = {
   pending: "En attente", confirmed: "Confirmée", in_progress: "En confection",
   fitting: "Essayage", ready: "Prête", delivered: "Livrée", cancelled: "Annulée",
 };
@@ -71,6 +73,11 @@ export default async function ClientPortalPage() {
         <div className="panelhead"><h2>Mes commandes</h2><span className="pill">{orders.length} commande(s)</span></div>
         {orders.length ? <div className="tablewrap"><table><thead><tr><th>Référence</th><th>Atelier</th><th>Avancement</th><th>Livraison prévue</th></tr></thead>
           <tbody>{orders.map(order => <tr key={order.id}><td><strong>{order.reference}</strong>{order.description && <><br/><span className="muted">{order.description}</span></>}</td><td>{order.atelier_name}</td><td><span className={order.status === "delivered" ? "status done" : "status"}>{labels[order.status] ?? "En traitement"}</span><details className="portalTimeline"><summary>Historique</summary><ol>{order.history.map((item,index)=><li key={index}>{labels[item.status] ?? "Mise à jour"} <span className="muted">· {date(item.created_at)}</span></li>)}</ol></details></td><td>{date(order.due_date)}</td></tr>)}</tbody></table></div> : <p className="emptyhint">Aucune commande n’est encore enregistrée.</p>}
+      </section>
+      <section className="panel" style={{marginTop:18}}>
+        <div className="panelhead"><h2>Mes rendez-vous</h2><span className="pill">{clients.reduce((sum,client)=>sum+client.appointments.length,0)} demande(s)</span></div>
+        <AppointmentForm clients={clients}/>
+        {clients.some(client=>client.appointments.length) ? <div className="portalAppointmentList">{clients.flatMap(client=>client.appointments.map(item=><article key={item.id}><strong>{client.atelier_name}</strong><p className="muted">{date(item.requested_at)} · {appointmentLabels[item.status] ?? item.status}</p>{item.note && <p>{item.note}</p>}{item.staff_note && <p className="muted">Réponse de l’atelier : {item.staff_note}</p>}</article>))}</div> : <p className="emptyhint">Vous n’avez pas encore de demande de rendez-vous.</p>}
       </section>
       <section className="panel" style={{marginTop:18}}>
         <div className="panelhead"><h2>Mes mensurations</h2></div>
