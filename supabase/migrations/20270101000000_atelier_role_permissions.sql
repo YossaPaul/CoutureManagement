@@ -64,7 +64,7 @@ using (private.has_atelier_role(atelier_id, array['owner','manager']));
 drop policy if exists orders_manage_atelier on public.orders;
 create policy orders_select_members on public.orders
 for select to authenticated
-using (private.has_atelier_role(atelier_id, array['owner','manager','tailor','assistant']));
+using (private.has_atelier_role(atelier_id, array['owner','manager','tailor']));
 create policy orders_insert_staff on public.orders
 for insert to authenticated
 with check (private.has_atelier_role(atelier_id, array['owner','manager','tailor']));
@@ -147,7 +147,7 @@ for select to authenticated
 using (exists (
   select 1 from public.orders o
   where o.id = order_status_history.order_id
-    and private.has_atelier_role(o.atelier_id, array['owner','manager','tailor','assistant'])
+    and private.has_atelier_role(o.atelier_id, array['owner','manager','tailor'])
 ));
 create policy history_insert_staff on public.order_status_history
 for insert to authenticated
