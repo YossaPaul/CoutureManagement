@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getActiveAtelier } from "@/lib/atelier";
+import { hasAtelierPermission } from "@/lib/atelier-permissions";
 export type ModelState={error?:string;success?:string};
 export async function createModel(_state:ModelState,fd:FormData):Promise<ModelState>{
  const name=String(fd.get("name")??"").trim(),description=String(fd.get("description")??"").trim(),price=Number(fd.get("base_price")||0);
