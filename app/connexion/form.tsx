@@ -37,7 +37,7 @@ export default function AuthForm() {
           body: JSON.stringify({ name, email: email.trim(), password }),
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Impossible de créer le compte.");
+        if (!response.ok && !result.accountCreated) throw new Error(result.error || "Impossible de créer le compte.");
         router.push(`/verification-email?email=${encodeURIComponent(email.trim())}`);
       }
     } catch (error) {
