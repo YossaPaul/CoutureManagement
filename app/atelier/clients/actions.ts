@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveAtelier } from "@/lib/atelier";
 
 export type ClientFormState = {
   error?: string;
@@ -27,21 +27,7 @@ export async function createAtelierClient(
     return { error: "Adresse e-mail invalide." };
   }
 
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return { error: "Votre session a expiré. Reconnectez-vous." };
-
-  const { data: atelier, error: atelierError } = await supabase
-    .from("ateliers")
-    .select("id")
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (atelierError || !atelier) {
-    return { error: "Aucun atelier associé à votre compte." };
-  }
-
+  const { supabase, atelier } = await getActiveAtelier();
   const { error } = await supabase.from("clients").insert({
     atelier_id: atelier.id,
     full_name: fullName,
