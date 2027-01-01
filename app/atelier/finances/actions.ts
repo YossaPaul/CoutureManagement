@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getActiveAtelier } from "@/lib/atelier";
+import { hasAtelierPermission } from "@/lib/atelier-permissions";
 
 export type FinanceState = { error?: string; success?: string };
 
@@ -13,6 +14,7 @@ export async function recordPayment(_state: FinanceState, fd: FormData): Promise
   if (!orderId || !Number.isFinite(amount) || amount <= 0 || amount > 100000000 || !allowedMethods.includes(method)) return { error: "Vérifiez le montant et le moyen de paiement." };
 
   const { supabase, atelier } = await getActiveAtelier();
+  if (!await hasAtelierPermission(supabase, atelier.id, "finance.write")) return { error: "Vous n’avez pas l’autorisation d’effectuer cette opération financière." };
   const { data: order } = await supabase.from("orders").select("id").eq("id", orderId).eq("atelier_id", atelier.id).maybeSingle();
   if (!order) return { error: "Cette commande n'appartient pas à l'atelier sélectionné." };
 
@@ -34,6 +36,7 @@ export async function recordExpense(_state: FinanceState, fd: FormData): Promise
   if (label.length < 2 || label.length > 120 || !Number.isFinite(amount) || amount <= 0 || amount > 100000000 || category.length > 60) return { error: "Vérifiez le libellé et le montant de la dépense." };
 
   const { supabase, atelier } = await getActiveAtelier();
+  if (!await hasAtelierPermission(supabase, atelier.id, "finance.write")) return { error: "Vous n’avez pas l’autorisation d’effectuer cette opération financière." };
   const { error } = await supabase.from("expenses").insert({
     atelier_id: atelier.id, label, category: category || null, amount,
     spent_at: spentAt || new Date().toISOString().slice(0, 10)
