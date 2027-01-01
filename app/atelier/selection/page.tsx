@@ -1,7 +1,5 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ACTIVE_ATELIER_COOKIE } from "@/lib/atelier";
 import { selectActiveAtelier } from "./actions";
 
 export const metadata = { title: "Choisir un atelier | CoutureFlow" };
@@ -19,10 +17,7 @@ export default async function AtelierSelectionPage() {
   if (error) throw new Error("Impossible de charger vos ateliers.");
   if (!ateliers?.length) redirect("/atelier/configuration");
 
-  const cookieStore = await cookies();
-  const selectedId = cookieStore.get(ACTIVE_ATELIER_COOKIE)?.value;
   if (ateliers.length === 1) redirect("/atelier");
-  if (ateliers.some((atelier) => atelier.id === selectedId)) redirect("/atelier");
 
   return (
     <main className="authPage">
