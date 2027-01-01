@@ -22,8 +22,12 @@ export default async function AtelierPage() {
       <p className="eyebrow">ESPACE SÉCURISÉ</p>
       <h1 className="authTitle">Bienvenue chez {atelier.name}</h1>
       <p className="sub">Connecté avec {user.email ?? "votre compte"}.</p>
-      <p className="authMessage">Votre atelier est créé. Vous pouvez maintenant commencer à enregistrer vos clients.</p>
-      <p><a className="primary" href="/atelier/clients">Ouvrir la gestion des clients</a></p>
+      <p className="authMessage">Votre atelier est créé. Gérez maintenant vos clients, commandes et mensurations.</p>
+      <div className="quickLinks">
+        <a className="quickLink" href="/atelier/clients">Clients<span>Répertoire et coordonnées</span></a>
+        <a className="quickLink" href="/atelier/commandes">Commandes<span>Suivi de confection</span></a>
+        <a className="quickLink" href="/atelier/mesures">Mesures<span>Fiches de mensurations</span></a>
+      </div>
       <SignOutButton />
     </section>
   </main>;
