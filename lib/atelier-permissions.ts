@@ -9,13 +9,14 @@ export type AtelierPermission =
   | "measurements.write"
   | "models.write"
   | "finance.write"
+  | "appointments.manage"
   | "team.manage";
 
 const permissions: Record<AtelierRole, readonly AtelierPermission[]> = {
-  owner: ["clients.write", "orders.read", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write", "team.manage"],
-  manager: ["clients.write", "orders.read", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write"],
+  owner: ["clients.write", "orders.read", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write", "appointments.manage", "team.manage"],
+  manager: ["clients.write", "orders.read", "orders.write", "orders.update", "measurements.write", "models.write", "finance.write", "appointments.manage"],
   tailor: ["clients.write", "orders.read", "orders.write", "orders.update", "measurements.write", "models.write"],
-  assistant: [],
+  assistant: ["appointments.manage"],
 };
 
 export async function hasAtelierPermission(
@@ -48,7 +49,7 @@ export const ROLE_LABELS: Record<AtelierRole, string> = {
 
 export const ROLE_DESCRIPTIONS: Record<AtelierRole, string> = {
   owner: "Accès complet, gestion de l'équipe et des paramètres.",
-  manager: "Gestion opérationnelle, commandes et finances.",
+  manager: "Gestion opérationnelle, commandes, finances et rendez-vous.",
   tailor: "Gestion des clients, mesures, modèles et commandes.",
-  assistant: "Consultation des clients, mesures et modèles, sans accès aux commandes ni aux finances.",
+  assistant: "Consultation des données autorisées et traitement des demandes de rendez-vous, sans accès aux commandes ni aux finances.",
 };
