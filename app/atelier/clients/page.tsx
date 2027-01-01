@@ -1,24 +1,11 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveAtelier } from "@/lib/atelier";
 import ClientForm from "./client-form";
 
 export const metadata = { title: "Clients | CoutureFlow" };
 
 export default async function ClientsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/connexion");
-
-  const { data: atelier } = await supabase
-    .from("ateliers")
-    .select("id, name")
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (!atelier) redirect("/atelier/configuration");
-
+  const { supabase, atelier } = await getActiveAtelier();
   const { data: clients, error } = await supabase
     .from("clients")
     .select("id, full_name, phone, email, created_at")
@@ -35,7 +22,6 @@ export default async function ClientsPage() {
         </div>
         <Link className="secondaryLink" href="/atelier">Retour à l'atelier</Link>
       </div>
-
       <section className="clientLayout">
         <div className="panel">
           <div className="panelhead">
@@ -63,7 +49,6 @@ export default async function ClientsPage() {
             <p className="emptyhint">Aucun client pour le moment. Ajoutez votre premier client avec le formulaire.</p>
           )}
         </div>
-
         <section className="panel">
           <div className="panelhead"><h2>Nouveau client</h2></div>
           <ClientForm />
